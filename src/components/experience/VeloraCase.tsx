@@ -158,13 +158,14 @@ const VeloraCase = ({ reduced }: Props) => {
               e.stopPropagation();
               openModal();
             }}
-            className="vc-play absolute bottom-3 left-3 flex items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold md:gap-4 text-black shadow-2xl transition-transform hover:scale-105 md:bottom-auto md:left-10 md:top-28 md:py-3 md:pl-3 md:pr-8 md:text-lg"
+            aria-label="Assistir comercial da Velora (2:44)"
+            className="vc-play absolute bottom-3 left-3 flex items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-black shadow-2xl transition-transform hover:scale-105 md:bottom-10 md:left-auto md:right-10 md:h-28 md:w-28 md:flex-col md:justify-center md:gap-1 md:p-0"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full md:h-14 md:w-14" style={{ background: VEL }}>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full md:h-11 md:w-11" style={{ background: VEL }}>
               <Play className="h-4 w-4 fill-white text-white md:h-5 md:w-5" />
             </span>
             <span className="md:hidden">Assistir · 2:44</span>
-            <span className="hidden md:inline">Assistir comercial · 2:44</span>
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] md:inline">2:44</span>
           </button>
         </div>
         <div className="h-8 md:hidden" />
