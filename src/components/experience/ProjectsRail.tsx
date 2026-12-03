@@ -101,7 +101,7 @@ const ProjectsRail = ({ reduced }: Props) => {
   return (
     <section id="projetos" ref={ref} className="relative z-10 bg-[#050507]">
       <div className="pr-pin flex min-h-[100svh] flex-col justify-center overflow-hidden py-24">
-        <div ref={trackRef} className="flex flex-col gap-14 px-5 md:w-max md:flex-row md:items-center md:gap-[6vw] md:px-10">
+        <div ref={trackRef} className={`flex flex-col gap-14 px-5 md:px-10 ${reduced ? "" : "md:w-max md:flex-row md:items-center md:gap-[6vw]"}`}>
           <div className="shrink-0 md:w-[34vw]">
             <p className="mb-6 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.3em] text-[#3399ff]">
               <span className="h-px w-12 bg-[#3399ff]" /> Trabalhos

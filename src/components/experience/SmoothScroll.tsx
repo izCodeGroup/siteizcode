@@ -53,6 +53,7 @@ const SmoothScroll = ({ children, locked = false }: Props) => {
       const el = id === "#" || id === "#topo" ? 0 : document.querySelector<HTMLElement>(id);
       if (el === null) return;
       e.preventDefault();
+      history.replaceState(null, "", el === 0 ? location.pathname : id);
       if (lenisRef.current) lenisRef.current.scrollTo(el, { duration: 1.6 });
       else if (el === 0) window.scrollTo({ top: 0 });
       else el.scrollIntoView();
@@ -100,6 +101,11 @@ const SmoothScroll = ({ children, locked = false }: Props) => {
       if (firstUnlock.current) {
         firstUnlock.current = false;
         l.scrollTo(0, { immediate: true, force: true });
+        const target = location.hash.length > 1 ? document.querySelector<HTMLElement>(location.hash) : null;
+        if (target) {
+          ScrollTrigger.refresh();
+          requestAnimationFrame(() => l.scrollTo(target, { duration: 1.4 }));
+        }
       }
       ScrollTrigger.refresh();
     }

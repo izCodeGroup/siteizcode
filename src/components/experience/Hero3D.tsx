@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { hasWebGL } from "./webgl";
+import SilentBoundary from "./SilentBoundary";
 
 const ParticleField = lazy(() => import("./ParticleField"));
 
@@ -42,9 +43,11 @@ const Hero3D = ({ ready, reduced }: Props) => {
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
         <div className="xp-vignette absolute inset-0" />
         {webgl && (
-          <Suspense fallback={null}>
-            <ParticleField ready={ready} reduced={reduced} />
-          </Suspense>
+          <SilentBoundary>
+            <Suspense fallback={null}>
+              <ParticleField ready={ready} reduced={reduced} />
+            </Suspense>
+          </SilentBoundary>
         )}
       </div>
 
