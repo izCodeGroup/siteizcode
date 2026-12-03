@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 
 const TEXT =
-  "Somos um estúdio de software. Criamos sites, sistemas e CRMs sob medida — com escopo claro, prazo combinado e a mesma equipe do primeiro rascunho até o que roda em produção.";
+  "Somos uma empresa de software. Criamos sites, sistemas e CRMs sob medida — com escopo claro, prazo combinado e a mesma equipe do primeiro rascunho até o que roda em produção.";
 
 type Props = { reduced: boolean };
 

@@ -1,127 +1,269 @@
-import { useEffect, useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { gsap } from "@/lib/gsap";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Play } from "lucide-react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { VELORA_URL } from "@/lib/projects";
+import VideoModal from "./VideoModal";
 
+const VEL = "#4B49E3";
 const TITLE = "VELORA".split("");
-const TAGS = ["SaaS", "WhatsApp Business API", "Landing page", "Motion & 3D"];
+const TAGLINE = ["Conecte.", "Automatize.", "Evolua."];
+
+const chapters = [
+  { id: "inbox", title: "Caixa de entrada unificada", text: "WhatsApp, e-mail e SMS no mesmo lugar, organizados por departamento e com o histórico de cada cliente." },
+  { id: "copiloto", title: "Velora AI · Copiloto", text: "Lê a conversa, sugere a resposta e indica o sentimento do cliente — em um clique." },
+  { id: "campanhas", title: "Campanhas multicanal", text: "Disparos por WhatsApp, e-mail ou SMS, com resultado de envio, entrega, leitura e resposta." },
+  { id: "fluxos", title: "Editor visual de fluxos", text: "Chatbots e triagem automática que levam cada cliente ao destino certo." },
+  { id: "operacao", title: "Operação em tempo real", text: "Fila de espera, atendentes online e a evolução do dia para quem gerencia." },
+];
+
+const facts = [
+  { k: "Cliente", v: "Velora" },
+  { k: "Segmento", v: "SaaS de atendimento" },
+  { k: "Canais", v: "WhatsApp · E-mail · SMS" },
+  { k: "Entrega", v: "Landing page com hero 3D e narrativa por scroll" },
+];
 
 type Props = { reduced: boolean };
 
 const VeloraCase = ({ reduced }: Props) => {
   const ref = useRef<HTMLElement>(null);
+  const [modal, setModal] = useState(false);
+  const [active, setActive] = useState(0);
+  const openModal = useCallback(() => setModal(true), []);
+  const closeModal = useCallback(() => setModal(false), []);
 
   useEffect(() => {
-    if (reduced) return;
     const ctx = gsap.context(() => {
+      // vídeos só tocam quando visíveis
+      // criados depois do pin do palco, para considerar o espaço que ele adiciona
+      const common = () => {
+        gsap.utils.toArray<HTMLVideoElement>("video[data-autoplay]").forEach((v) => {
+          ScrollTrigger.create({
+            trigger: v,
+            start: "top bottom",
+            end: "bottom top",
+            onToggle: (self) => (self.isActive && !reduced ? v.play().catch(() => undefined) : v.pause()),
+          });
+        });
+        gsap.utils.toArray<HTMLElement>(".vc-chapter").forEach((el, i) => {
+          ScrollTrigger.create({ trigger: el, start: "top 55%", end: "bottom 55%", onToggle: (s) => s.isActive && setActive(i) });
+        });
+      };
+
+      if (reduced) {
+        common();
+        return;
+      }
       const mm = gsap.matchMedia();
+
       mm.add("(min-width: 768px)", () => {
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: ".vc-pin", start: "top top", end: "+=220%", scrub: 1, pin: true, anticipatePin: 1 },
+          scrollTrigger: { trigger: ".vc-stage", start: "top top", end: "+=240%", scrub: 1, pin: true, anticipatePin: 1 },
         });
-        tl.from(".vc-letter", { yPercent: 120, ease: "power3.out", stagger: 0.05, duration: 0.5 }, 0)
-          .from(".vc-kicker", { autoAlpha: 0, y: 20, duration: 0.3 }, 0.1)
+        tl.fromTo(".vc-stage", { backgroundColor: "#050507" }, { backgroundColor: VEL, ease: "none", duration: 0.5 }, 0)
+          .from(".vc-letter", { yPercent: 110, rotate: 8, ease: "power3.out", stagger: 0.04, duration: 0.45 }, 0)
+          .from(".vc-tag", { yPercent: 120, ease: "power3.out", stagger: 0.06, duration: 0.35 }, 0.2)
+          .from(".vc-meta", { autoAlpha: 0, y: 16, duration: 0.3 }, 0.15)
           .fromTo(
-            ".vc-media",
-            { clipPath: "inset(32% 30% 32% 30% round 24px)" },
-            { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "power2.inOut", duration: 1.2 },
-            0.35
+            ".vc-window",
+            { clipPath: "inset(56% 36% 8% 36% round 20px)" },
+            { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "power2.inOut", duration: 1 },
+            0.55
           )
-          .fromTo(".vc-media img", { scale: 1.35 }, { scale: 1, ease: "power2.inOut", duration: 1.2 }, 0.35)
-          .to(".vc-title", { yPercent: -30, autoAlpha: 0.0, duration: 0.6 }, 0.9)
-          .fromTo(".vc-shade", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 1.2)
-          .to(".vc-media img", { filter: "blur(8px) brightness(0.5)", scale: 1.06, duration: 0.5 }, 1.2)
-          .from(".vc-info > *", { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.4 }, 1.3)
-          .to({}, { duration: 0.4 });
-      });
-      mm.add("(max-width: 767px)", () => {
-        gsap.from(".vc-letter", {
-          yPercent: 120,
-          stagger: 0.05,
-          duration: 1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: ".vc-title", start: "top 85%" },
-        });
+          .fromTo(".vc-window video", { scale: 1.4 }, { scale: 1, ease: "power2.inOut", duration: 1 }, 0.55)
+          .to(".vc-head", { yPercent: -60, autoAlpha: 0, ease: "power2.in", duration: 0.5 }, 0.8)
+          .fromTo(".vc-play", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: "back.out(2)", duration: 0.3 }, 1.4)
+          .to({}, { duration: 0.35 });
       });
 
-      gsap.fromTo(
-        ".vc-shot",
-        { yPercent: 10, scale: 1.25 },
-        { yPercent: -10, scale: 1.25, ease: "none", scrollTrigger: { trigger: ".vc-gallery", start: "top bottom", end: "bottom top", scrub: true } }
-      );
+      mm.add("(max-width: 767px)", () => {
+        gsap.from(".vc-letter", { yPercent: 110, stagger: 0.05, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".vc-head", start: "top 85%" } });
+      });
+
+      common();
+
+      gsap.utils.toArray<HTMLElement>(".vc-clip").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(14% 10% 14% 10% round 28px)" },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 18px)",
+            ease: "none",
+            scrollTrigger: { trigger: el, start: "top 95%", end: "top 40%", scrub: true },
+          }
+        );
+        gsap.fromTo(el.querySelector("video"), { scale: 1.25 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 40%", scrub: true } });
+      });
+
+      gsap.from(".vc-fact", { y: 40, autoAlpha: 0, stagger: 0.08, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".vc-facts", start: "top 85%" } });
+      gsap.from(".vc-intro > *", { y: 40, autoAlpha: 0, stagger: 0.1, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".vc-intro", start: "top 80%" } });
     }, ref);
     return () => ctx.revert();
   }, [reduced]);
 
+  useEffect(() => {
+    if (reduced) return;
+    gsap.fromTo(".vc-active-text > *", { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, stagger: 0.06, ease: "expo.out", overwrite: true });
+  }, [active, reduced]);
+
+  const cur = chapters[active];
+
   return (
-    <section id="velora" ref={ref} className="relative z-10 bg-[#050507]">
-      <div className="vc-pin relative flex min-h-[100svh] flex-col overflow-hidden md:h-[100svh]">
-        <div className="vc-title pointer-events-none relative z-20 px-5 pt-28 md:absolute md:inset-x-0 md:top-0 md:px-10">
-          <p className="vc-kicker mb-4 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.3em] text-[#3399ff]">
-            <span className="h-px w-12 bg-[#3399ff]" /> Projeto em destaque · 01
-          </p>
-          <h2 className="xp-giant flex overflow-hidden text-white" aria-label="Velora">
+    <section id="velora" ref={ref} className="relative z-10 bg-[#050507] text-white">
+      {/* Palco: título + vídeo que expande */}
+      <div className="vc-stage relative overflow-hidden max-md:bg-[#4B49E3] md:h-[100svh]">
+        <div className="vc-head relative z-10 px-5 pb-8 pt-28 md:absolute md:inset-x-0 md:top-0 md:px-10 md:pt-[16vh]">
+          <div className="vc-meta mb-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-white/75">
+            <span className="flex items-center gap-4">
+              <span className="h-px w-12 bg-white/70" /> Projeto em destaque · 01
+            </span>
+            <span>SaaS · API oficial do WhatsApp Business</span>
+          </div>
+          <h2 className="xp-giant flex justify-between overflow-hidden !text-[21vw] md:!text-[19.5vw]" aria-label="Velora">
             {TITLE.map((l, i) => (
               <span key={i} className="vc-letter inline-block" aria-hidden>
                 {l}
               </span>
             ))}
           </h2>
+          <p className="mt-2 flex flex-wrap gap-x-4 font-display text-2xl font-semibold tracking-[-0.03em] md:text-4xl" aria-label="Conecte. Automatize. Evolua.">
+            {TAGLINE.map((t) => (
+              <span key={t} className="inline-block overflow-hidden" aria-hidden>
+                <span className="vc-tag inline-block">{t}</span>
+              </span>
+            ))}
+          </p>
         </div>
 
-        <div className="vc-media relative mt-8 aspect-[16/10] w-full md:absolute md:inset-0 md:mt-0 md:aspect-auto">
-          <img src="/velora-hero.jpg" alt="Landing page da Velora" className="h-full w-full object-cover object-center" loading="lazy" />
-          <div className="vc-shade absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10 max-md:hidden" />
+        <div
+          className="vc-window group relative mx-5 aspect-video cursor-pointer overflow-hidden rounded-2xl md:absolute md:inset-0 md:mx-0 md:aspect-auto md:rounded-none"
+          onClick={openModal}
+          data-cursor="Play"
+        >
+          <video
+            data-autoplay
+            className="h-full w-full object-cover"
+            src="/velora/reel.mp4"
+            poster="/velora/reel.jpg"
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Trechos do comercial da Velora"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openModal();
+            }}
+            className="vc-play absolute bottom-3 left-3 flex items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold md:gap-4 text-black shadow-2xl transition-transform hover:scale-105 md:bottom-auto md:left-10 md:top-28 md:py-3 md:pl-3 md:pr-8 md:text-lg"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full md:h-14 md:w-14" style={{ background: VEL }}>
+              <Play className="h-4 w-4 fill-white text-white md:h-5 md:w-5" />
+            </span>
+            <span className="md:hidden">Assistir · 2:44</span>
+            <span className="hidden md:inline">Assistir comercial · 2:44</span>
+          </button>
         </div>
+        <div className="h-8 md:hidden" />
+      </div>
 
-        <div className="vc-info relative z-20 flex flex-col gap-6 px-5 py-10 md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:justify-between md:px-10 md:pb-12">
-          <div className="max-w-xl">
-            <h3 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-white md:text-5xl">
-              Atendimento e campanhas, em ordem.
-            </h3>
-            <p className="mt-4 text-white/70 md:text-lg">
-              Landing page do SaaS Velora: plataforma de atendimento e campanhas na API oficial do WhatsApp Business.
-              Hero 3D interativo, narrativa por scroll e demos vivas do produto.
-            </p>
-          </div>
-          <div className="flex flex-col gap-5 md:items-end">
-            <ul className="flex flex-wrap gap-2 md:justify-end">
-              {TAGS.map((t) => (
-                <li key={t} className="rounded-full border border-white/25 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={VELORA_URL}
-              target="_blank"
-              rel="noreferrer"
-              data-cursor="Abrir"
-              className="group inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 font-semibold text-black transition-transform hover:scale-[1.04]"
-            >
-              Ver site ao vivo
-              <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
-            </a>
-          </div>
+      {/* Introdução do case */}
+      <div className="relative px-5 pt-[16vh] md:px-10">
+        <div className="vc-intro grid gap-8 md:grid-cols-12">
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] md:col-span-3" style={{ color: "#8f8dff" }}>
+            ( O case )
+          </p>
+          <h3 className="font-display text-[clamp(2rem,4.6vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.045em] md:col-span-9">
+            Uma plataforma que reúne os canais, automatiza o que se repete e mostra a operação inteira em um só lugar.
+          </h3>
         </div>
       </div>
 
-      <div className="vc-gallery relative grid gap-5 px-5 py-[14vh] md:grid-cols-2 md:gap-8 md:px-10">
-        {[
-          { src: "/velora-inbox.jpg", alt: "Velora: caixa de entrada com todas as conversas", cap: "Caixa de entrada unificada" },
-          { src: "/velora-produto.jpg", alt: "Velora: distribuição automática de conversas", cap: "Distribuição automática" },
-        ].map((s, i) => (
-          <figure key={s.src} className={i === 1 ? "md:mt-[18vh]" : ""}>
-            <div className="overflow-hidden rounded-2xl border border-white/10">
-              <img src={s.src} alt={s.alt} loading="lazy" className="vc-shot aspect-[16/10] w-full scale-[1.25] object-cover" />
+      {/* Capítulos: texto fixo + clipes */}
+      <div className="relative grid gap-10 px-5 py-[12vh] md:grid-cols-12 md:gap-10 md:px-10">
+        <aside className="hidden md:col-span-4 md:block">
+          <div className="sticky top-[22vh]">
+            <div className="flex items-baseline gap-3 font-display font-bold tracking-[-0.06em]">
+              <span className="text-[9rem] leading-none" style={{ color: VEL }}>
+                0{active + 1}
+              </span>
+              <span className="text-2xl text-white/30">/ 0{chapters.length}</span>
             </div>
-            <figcaption className="mt-3 flex justify-between font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">
-              <span>{s.cap}</span>
-              <span>0{i + 1}</span>
-            </figcaption>
-          </figure>
-        ))}
+            <div className="vc-active-text mt-6" aria-live="polite">
+              <h4 className="font-display text-3xl font-semibold tracking-[-0.03em]">{cur.title}</h4>
+              <p className="mt-3 max-w-sm text-white/65">{cur.text}</p>
+            </div>
+            <div className="mt-10 flex gap-2">
+              {chapters.map((c, i) => (
+                <span key={c.id} className="h-1 flex-1 rounded-full transition-colors duration-500" style={{ background: i <= active ? VEL : "rgba(255,255,255,.12)" }} />
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <div className="flex flex-col gap-20 md:col-span-8 md:gap-[16vh]">
+          {chapters.map((c, i) => (
+            <figure key={c.id} className="vc-chapter">
+              <figcaption className="mb-5 md:hidden">
+                <span className="font-mono text-xs" style={{ color: "#8f8dff" }}>
+                  0{i + 1} / 0{chapters.length}
+                </span>
+                <h4 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em]">{c.title}</h4>
+                <p className="mt-2 text-white/65">{c.text}</p>
+              </figcaption>
+              <div className="vc-clip relative overflow-hidden rounded-[18px] bg-[#eef1f6] shadow-[0_30px_80px_-30px_rgba(75,73,227,0.55)]">
+                <video
+                  data-autoplay
+                  className="aspect-video w-full object-cover"
+                  src={`/velora/c-${c.id}.mp4`}
+                  poster={`/velora/c-${c.id}.jpg`}
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                  aria-label={c.title}
+                />
+              </div>
+            </figure>
+          ))}
+        </div>
       </div>
+
+      {/* Ficha técnica + CTAs */}
+      <div className="vc-facts px-5 pb-[16vh] md:px-10">
+        <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map((f) => (
+            <div key={f.k} className="vc-fact bg-[#050507] p-6">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/45">{f.k}</dt>
+              <dd className="mt-2 font-display text-lg font-semibold tracking-[-0.02em]">{f.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={VELORA_URL}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="Abrir"
+            className="group inline-flex items-center justify-center gap-3 rounded-full bg-white px-7 py-4 font-semibold text-black transition-transform hover:scale-[1.03]"
+          >
+            Ver site ao vivo
+            <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
+          </a>
+          <button
+            type="button"
+            onClick={openModal}
+            className="inline-flex items-center justify-center gap-3 rounded-full border border-white/30 px-7 py-4 font-semibold transition-colors hover:border-white hover:bg-white/5"
+          >
+            <Play className="h-4 w-4" /> Assistir comercial
+          </button>
+        </div>
+      </div>
+
+      <VideoModal open={modal} onClose={closeModal} src="/velora/full.mp4" poster="/velora/reel.jpg" title="Comercial da Velora" />
     </section>
   );
 };

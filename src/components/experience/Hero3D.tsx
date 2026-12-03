@@ -67,7 +67,7 @@ const Hero3D = ({ ready, reduced }: Props) => {
 
         <div>
           <div className="hero-out"><div className="hero-fade mb-4 flex items-end justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-white/55 md:text-[11px]">
-            <span>( Estúdio de software )</span>
+            <span>( Empresa de software )</span>
             <span className="flex items-center gap-3">
               Role para explorar <span className="xp-scroll-dot" />
             </span>
