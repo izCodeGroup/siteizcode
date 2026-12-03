@@ -1,33 +1,40 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import AwfulMarquee from "@/components/AwfulMarquee";
-import StatementZoom from "@/components/StatementZoom";
-import DemoTerminal from "@/components/DemoTerminal";
-import Services from "@/components/Services";
-import Features from "@/components/Feature";
-import CallToAction from "@/components/CallToAction";
-import Footer from "@/components/Footer";
-import NeuralHeroBackground from "@/components/NeuralHeroBackground";
+import { useState } from "react";
+import "@/styles/experience.css";
+import SmoothScroll from "@/components/experience/SmoothScroll";
+import Preloader from "@/components/experience/Preloader";
+import Cursor from "@/components/experience/Cursor";
+import Nav from "@/components/experience/Nav";
+import Hero3D from "@/components/experience/Hero3D";
+import Manifesto from "@/components/experience/Manifesto";
+import VeloraCase from "@/components/experience/VeloraCase";
+import ProjectsRail from "@/components/experience/ProjectsRail";
+import ServicesList from "@/components/experience/ServicesList";
+import Numbers from "@/components/experience/Numbers";
+import FinalCTA from "@/components/experience/FinalCTA";
+import SiteFooter from "@/components/experience/SiteFooter";
+import { useReducedMotion } from "@/lib/scrollState";
 
 const Index = () => {
+  const [ready, setReady] = useState(false);
+  const reduced = useReducedMotion();
+
   return (
-    <div className="tech-landing dark relative flex min-h-screen flex-col">
-      <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden>
-        <NeuralHeroBackground />
-      </div>
-      <div className="awful-overlay pointer-events-none fixed inset-0 z-[2]" aria-hidden />
-      <Navbar />
-      <main className="relative z-[3] flex-1">
-        <Hero>
-          <StatementZoom />
-          <AwfulMarquee />
-          <DemoTerminal />
-          <Services />
-          <Features />
-          <CallToAction />
-        </Hero>
-      </main>
-      <Footer />
+    <div className="xp-root relative min-h-screen">
+      <Preloader onDone={() => setReady(true)} />
+      <SmoothScroll locked={!ready}>
+        <Cursor />
+        <Nav ready={ready} />
+        <main>
+          <Hero3D ready={ready} reduced={reduced} />
+          <Manifesto reduced={reduced} />
+          <VeloraCase reduced={reduced} />
+          <ProjectsRail reduced={reduced} />
+          <ServicesList reduced={reduced} />
+          <Numbers reduced={reduced} />
+          <FinalCTA reduced={reduced} />
+        </main>
+        <SiteFooter />
+      </SmoothScroll>
     </div>
   );
 };
