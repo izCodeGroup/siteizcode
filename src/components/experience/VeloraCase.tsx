@@ -50,6 +50,14 @@ const VeloraCase = ({ reduced }: Props) => {
     setMktMuted(v.muted);
     if (!v.muted) v.play().catch(() => undefined);
   };
+  const watchMktWithSound = () => {
+    const v = mktRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.currentTime = 0;
+    setMktMuted(false);
+    v.play().catch(() => undefined);
+  };
   const openMktFull = () => {
     mktRef.current?.pause();
     setFilm(FILMS.marketing);
@@ -292,7 +300,11 @@ const VeloraCase = ({ reduced }: Props) => {
           </div>
         </div>
 
-        <div className="mk-frame relative origin-top overflow-hidden rounded-[20px] bg-[#0b0a1f] shadow-[0_40px_120px_-30px_rgba(75,73,227,0.65)]">
+        <div
+          className="mk-frame relative origin-top cursor-pointer overflow-hidden rounded-[20px] bg-[#0b0a1f] shadow-[0_40px_120px_-30px_rgba(75,73,227,0.65)]"
+          onClick={() => mktMuted && watchMktWithSound()}
+          data-cursor={mktMuted ? "Play" : undefined}
+        >
           <video
             ref={mktRef}
             data-autoplay
@@ -309,13 +321,33 @@ const VeloraCase = ({ reduced }: Props) => {
               if (mktBarRef.current && v.duration) mktBarRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
             }}
           />
+          {mktMuted && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  watchMktWithSound();
+                }}
+                className="pointer-events-auto flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 text-sm font-semibold text-black shadow-2xl transition-transform hover:scale-105 md:gap-4 md:py-3 md:pl-3 md:pr-8 md:text-lg"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full md:h-14 md:w-14" style={{ background: VEL }}>
+                  <Play className="h-4 w-4 fill-white text-white md:h-5 md:w-5" />
+                </span>
+                Assistir com som
+              </button>
+            </div>
+          )}
           <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
             <span ref={mktBarRef} className="block h-full origin-left scale-x-0" style={{ background: VEL }} />
           </div>
           <div className="absolute right-3 top-3 flex gap-2 md:right-6 md:top-6">
             <button
               type="button"
-              onClick={toggleMktSound}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleMktSound();
+              }}
               className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black"
               aria-pressed={!mktMuted}
             >
@@ -324,7 +356,10 @@ const VeloraCase = ({ reduced }: Props) => {
             </button>
             <button
               type="button"
-              onClick={openMktFull}
+              onClick={(e) => {
+                e.stopPropagation();
+                openMktFull();
+              }}
               className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black"
               aria-label="Assistir filme de marketing em tela cheia"
             >
