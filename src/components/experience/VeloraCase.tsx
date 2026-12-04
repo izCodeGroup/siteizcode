@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Maximize2, Play, Volume2, VolumeX } from "lucide-react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { VELORA_URL } from "@/lib/projects";
 import VideoModal from "./VideoModal";
@@ -23,14 +23,37 @@ const facts = [
   { k: "Entrega", v: "Landing page com hero 3D e narrativa por scroll" },
 ];
 
+const FILMS = {
+  comercial: { src: "/velora/full.mp4", poster: "/velora/reel.jpg", title: "Comercial da Velora" },
+  marketing: { src: "/velora/marketing.mp4", poster: "/velora/marketing.jpg", title: "Filme de marketing da Velora" },
+};
+type Film = (typeof FILMS)[keyof typeof FILMS];
+
+const MKT_TITLE = ["Teste", "grátis", "por", "7", "dias."];
+
 type Props = { reduced: boolean };
 
 const VeloraCase = ({ reduced }: Props) => {
   const ref = useRef<HTMLElement>(null);
-  const [modal, setModal] = useState(false);
+  const mktRef = useRef<HTMLVideoElement>(null);
+  const mktBarRef = useRef<HTMLSpanElement>(null);
+  const [film, setFilm] = useState<Film | null>(null);
+  const [mktMuted, setMktMuted] = useState(true);
   const [active, setActive] = useState(0);
-  const openModal = useCallback(() => setModal(true), []);
-  const closeModal = useCallback(() => setModal(false), []);
+  const openModal = useCallback(() => setFilm(FILMS.comercial), []);
+  const closeModal = useCallback(() => setFilm(null), []);
+
+  const toggleMktSound = () => {
+    const v = mktRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMktMuted(v.muted);
+    if (!v.muted) v.play().catch(() => undefined);
+  };
+  const openMktFull = () => {
+    mktRef.current?.pause();
+    setFilm(FILMS.marketing);
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -94,6 +117,14 @@ const VeloraCase = ({ reduced }: Props) => {
         );
         gsap.fromTo(el.querySelector("video"), { scale: 1.25 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 40%", scrub: true } });
       });
+
+      gsap.fromTo(
+        ".mk-frame",
+        { scale: 0.84, borderRadius: 48 },
+        { scale: 1, borderRadius: 20, ease: "none", scrollTrigger: { trigger: ".mk-frame", start: "top bottom", end: "top 15%", scrub: true } }
+      );
+      gsap.from(".mk-word", { yPercent: 110, stagger: 0.07, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".mk-head", start: "top 80%" } });
+      gsap.from(".mk-side > *", { y: 30, autoAlpha: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".mk-head", start: "top 75%" } });
 
       gsap.from(".vc-fact", { y: 40, autoAlpha: 0, stagger: 0.08, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".vc-facts", start: "top 85%" } });
       gsap.from(".vc-intro > *", { y: 40, autoAlpha: 0, stagger: 0.1, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".vc-intro", start: "top 80%" } });
@@ -233,6 +264,77 @@ const VeloraCase = ({ reduced }: Props) => {
         </div>
       </div>
 
+      {/* Filme de marketing */}
+      <div className="px-5 pb-[16vh] md:px-10">
+        <div className="mk-head mb-10 grid gap-8 md:mb-14 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: "#8f8dff" }}>
+              ( Filme de marketing · 0:52 )
+            </p>
+            <h3
+              className="flex flex-wrap gap-x-[0.22em] font-display text-[clamp(2.8rem,8vw,8rem)] font-bold leading-[0.92] tracking-[-0.055em]"
+              aria-label="Teste grátis por 7 dias."
+            >
+              {MKT_TITLE.map((w) => (
+                <span key={w} className="inline-block overflow-hidden pb-[0.06em]" aria-hidden>
+                  <span className="mk-word inline-block" style={w === "7" || w === "dias." ? { color: "#8f8dff" } : undefined}>
+                    {w}
+                  </span>
+                </span>
+              ))}
+            </h3>
+          </div>
+          <div className="mk-side md:col-span-4">
+            <p className="text-white/65">
+              Do problema à solução em 52 segundos: a conversa que se perde, o atendimento organizado num só lugar e o convite para testar a
+              plataforma.
+            </p>
+          </div>
+        </div>
+
+        <div className="mk-frame relative origin-top overflow-hidden rounded-[20px] bg-[#0b0a1f] shadow-[0_40px_120px_-30px_rgba(75,73,227,0.65)]">
+          <video
+            ref={mktRef}
+            data-autoplay
+            className="aspect-video w-full object-cover"
+            src="/velora/marketing.mp4"
+            poster="/velora/marketing.jpg"
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-label="Filme de marketing da Velora: teste grátis por 7 dias"
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget;
+              if (mktBarRef.current && v.duration) mktBarRef.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
+            <span ref={mktBarRef} className="block h-full origin-left scale-x-0" style={{ background: VEL }} />
+          </div>
+          <div className="absolute right-3 top-3 flex gap-2 md:right-6 md:top-6">
+            <button
+              type="button"
+              onClick={toggleMktSound}
+              className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black"
+              aria-pressed={!mktMuted}
+            >
+              {mktMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              <span className="hidden sm:inline">{mktMuted ? "Ativar som" : "Som ativado"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={openMktFull}
+              className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black"
+              aria-label="Assistir filme de marketing em tela cheia"
+            >
+              <Maximize2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Tela cheia</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Ficha técnica + CTAs */}
       <div className="vc-facts px-5 pb-[16vh] md:px-10">
         <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
@@ -264,7 +366,7 @@ const VeloraCase = ({ reduced }: Props) => {
         </div>
       </div>
 
-      <VideoModal open={modal} onClose={closeModal} src="/velora/full.mp4" poster="/velora/reel.jpg" title="Comercial da Velora" />
+      <VideoModal open={film !== null} onClose={closeModal} src={film?.src ?? ""} poster={film?.poster} title={film?.title ?? ""} />
     </section>
   );
 };
